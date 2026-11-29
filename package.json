@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "dev:server": "node --dns-result-order=ipv4first --watch server/src/index.js",
+    "start": "node --dns-result-order=ipv4first server/src/index.js",
     "start:server": "node --dns-result-order=ipv4first server/src/index.js",
     "db:migrate": "node server/src/scripts/migrate.js",
     "test": "node --test server/test/*.test.js",

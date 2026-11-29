@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { config } from './config/env.js';
 import { checkDatabaseConnection } from './db/pool.js';
 import authRouter from './routes/auth.js';
@@ -10,6 +11,7 @@ import { sessionMiddleware } from './session.js';
 import { rateLimit } from './middleware/rateLimit.js';
 
 export const app = express();
+const distPath = fileURLToPath(new URL('../../dist/', import.meta.url));
 
 app.disable('x-powered-by');
 app.use(cors({ origin: config.clientOrigin, credentials: true }));
@@ -30,6 +32,15 @@ app.get('/api/health', async (_request, response) => {
     console.error('Database health check failed:', error.message);
     response.status(503).json({ ok: false, database: 'unavailable' });
   }
+});
+
+app.use(express.static(distPath));
+
+app.use((request, response, next) => {
+  if (request.method === 'GET' && !request.path.startsWith('/api/')) {
+    return response.sendFile(fileURLToPath(new URL('../../dist/index.html', import.meta.url)));
+  }
+  return next();
 });
 
 app.use((_request, response) => {
