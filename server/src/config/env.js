@@ -11,6 +11,10 @@ function required(name, fallback) {
   return value;
 }
 
+function firstDefined(...values) {
+  return values.find((value) => value !== undefined && value !== '');
+}
+
 export const config = {
   port: Number(process.env.PORT || 3001),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5173',
@@ -21,11 +25,13 @@ export const config = {
   },
   sessionSecret: required('SESSION_SECRET', 'spotify-stats-local-session-secret'),
   mysql: {
-    host: required('MYSQL_HOST', '127.0.0.1'),
-    port: Number(process.env.MYSQL_PORT || 3306),
-    database: required('MYSQL_DATABASE', 'spotify_stats'),
-    user: required('MYSQL_USER', 'root'),
-    password: process.env.MYSQL_PASSWORD || '',
+    // Railway's MySQL service uses compact names (MYSQLHOST, MYSQLPORT, ...).
+    // Keep the underscore names for local development and support both formats.
+    host: firstDefined(process.env.MYSQL_HOST, process.env.MYSQLHOST, '127.0.0.1'),
+    port: Number(firstDefined(process.env.MYSQL_PORT, process.env.MYSQLPORT, 3306)),
+    database: firstDefined(process.env.MYSQL_DATABASE, process.env.MYSQLDATABASE, 'spotify_stats'),
+    user: firstDefined(process.env.MYSQL_USER, process.env.MYSQLUSER, 'root'),
+    password: firstDefined(process.env.MYSQL_PASSWORD, process.env.MYSQLPASSWORD, ''),
   },
   gemini: {
     apiKey: process.env.GEMINI_API_KEY || '',
