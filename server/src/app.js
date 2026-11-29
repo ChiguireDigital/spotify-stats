@@ -14,6 +14,9 @@ export const app = express();
 const distPath = fileURLToPath(new URL('../../dist/', import.meta.url));
 
 app.disable('x-powered-by');
+// Railway terminates HTTPS at its proxy. Trusting the first proxy allows
+// express-session to set secure cookies correctly in production.
+app.set('trust proxy', 1);
 app.use(cors({ origin: config.clientOrigin, credentials: true }));
 app.use(express.json({ limit: '100kb' }));
 app.use(sessionMiddleware);
